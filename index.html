@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111111"><title>GORKIERO — Standoff 2</title>
+<style>
+:root{--bg:#0c0d10;--panel:#15171c;--panel2:#1c1f26;--red:#e3343f;--text:#f4f4f5;--muted:#9b9da6;--line:#2b2d34}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 Arial,sans-serif}
+header{background:linear-gradient(115deg,#1a1012,#111216 58%,#251014);border-bottom:1px solid #482126}
+.wrap{width:min(1050px,92%);margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+.logo{font-weight:900;letter-spacing:3px;font-size:22px}.logo b{color:var(--red)}
+button,.btn{border:0;border-radius:8px;background:var(--red);color:white;padding:10px 15px;font-weight:700;cursor:pointer}
+button.secondary{background:var(--panel2);border:1px solid var(--line)}button.danger{background:#552027}
+.hero{padding:55px 0 48px}.eyebrow{color:#ff6972;letter-spacing:3px;font-size:11px;font-weight:bold}.hero h1{font-size:clamp(36px,7vw,66px);line-height:1;margin:13px 0}.hero p{color:#c2c3ca;max-width:600px}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:15px 0 20px}nav a{color:#ddd;text-decoration:none;background:#ffffff0d;padding:8px 13px;border-radius:7px;font-size:13px}
+main{padding:28px 0 70px}.section{margin:0 0 38px;scroll-margin-top:18px}.section h2{font-size:21px;margin:0 0 15px}.section h2:before{content:"";display:inline-block;width:4px;height:18px;background:var(--red);margin-right:10px;vertical-align:-3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}.media{width:100%;aspect-ratio:16/9;object-fit:cover;background:#090a0c;display:block}.cardbody{padding:13px}.muted{color:var(--muted);font-size:12px}.empty{padding:25px;border:1px dashed #3a3c44;border-radius:10px;color:var(--muted);text-align:center}
+.post{padding:17px;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:10px}.post h3{margin:0 0 7px;font-size:17px}.post p{margin:0;white-space:pre-wrap;color:#c8c9ce}.tag{font-size:10px;color:#ff777e;letter-spacing:1px;text-transform:uppercase}
+footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:12px}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modal.show{display:flex}.dialog{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:22px;width:min(440px,100%)}input,textarea,select{width:100%;background:#0d0e12;color:white;border:1px solid #383a43;border-radius:7px;padding:11px;margin:6px 0 13px;font:inherit}textarea{min-height:110px;resize:vertical}label{font-size:12px;color:#c5c5cc}.actions{display:flex;gap:8px;flex-wrap:wrap}.adminbar{display:none;background:#241316;border:1px solid #613039;padding:13px;border-radius:10px;margin-bottom:25px;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:600px){.hero{padding:38px 0}.top{padding:14px 0}.logo{font-size:19px}}
+</style></head>
+<body>
+<header><div class="wrap">
+ <div class="top"><div class="logo">GORKIERO<b>.</b></div><button class="secondary" id="loginBtn">Вход администратора</button></div>
+ <div class="hero"><div class="eyebrow">STANDOFF 2 • COMMUNITY</div><h1>ИГРАЕМ.<br><span style="color:var(--red)">РАСТЁМ.</span> ПОБЕЖДАЕМ.</h1><p>Наше игровое пространство: видео, фотографии, планы и новости команды.</p></div>
+ <nav><a href="#videos">Видео</a><a href="#photos">Фотографии</a><a href="#plans">Планы</a><a href="#news">Новости</a></nav>
+</div></header>
+<main class="wrap">
+ <div class="adminbar" id="adminbar"><strong>Режим администратора включён</strong><div class="actions"><button id="addMedia">Загрузить медиа</button><button class="secondary" id="addPlan">Добавить план</button><button class="secondary" id="addNews">Добавить новость</button><button class="secondary" id="logoutBtn">Выйти</button></div></div>
+ <section class="section" id="videos"><h2>Видео</h2><div class="grid" id="videoGrid"></div></section>
+ <section class="section" id="photos"><h2>Фотографии</h2><div class="grid" id="photoGrid"></div></section>
+ <section class="section" id="plans"><h2>Планы</h2><div id="planList"></div></section>
+ <section class="section" id="news"><h2>Новости</h2><div id="newsList"></div></section>
+</main>
+<footer><div class="wrap">GORKIERO • Standoff 2 community beta</div></footer>
+
+<div class="modal" id="loginModal"><div class="dialog"><h2>Вход администратора</h2><label>Пароль</label><input id="password" type="password" placeholder="Введите пароль"><div class="actions"><button id="doLogin">Войти</button><button class="secondary close">Отмена</button></div><p class="muted">Пароль задаётся владельцем сайта при запуске.</p></div></div>
+<div class="modal" id="postModal"><div class="dialog"><h2 id="postHeading">Новая запись</h2><label>Заголовок</label><input id="postTitle" maxlength="120" placeholder="Например: Тренировка в пятницу"><label>Текст</label><textarea id="postBody" placeholder="Опиши план или новость..."></textarea><div class="actions"><button id="savePost">Опубликовать</button><button class="secondary close">Отмена</button></div></div></div>
+<div class="modal" id="mediaModal"><div class="dialog"><h2>Загрузить видео или фото</h2><label>Название (необязательно)</label><input id="mediaTitle" placeholder="Название публикации"><label>Файл (до 200 МБ)</label><input id="mediaFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"><div class="actions"><button id="uploadMedia">Загрузить</button><button class="secondary close">Отмена</button></div><p class="muted" id="uploadStatus">Поддерживаются JPG, PNG, WEBP, GIF, MP4, WEBM и MOV.</p></div></div>
+<script>
+const $=id=>document.getElementById(id); let isAdmin=false, postType="plan";
+const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function modal(id,on=true){$(id).classList.toggle("show",on)}
+document.querySelectorAll(".close").forEach(b=>b.onclick=()=>document.querySelectorAll(".modal").forEach(m=>m.classList.remove("show")));
+async function api(url,opts={}){const r=await fetch(url,opts);let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error||"Произошла ошибка");return d}
+function removeButton(kind,id){return isAdmin?`<button class="danger" onclick="removeItem('${kind}','${id}')">Удалить</button>`:""}
+async function removeItem(kind,id){if(!confirm("Удалить публикацию?"))return;try{await api(`/api/${kind}/${id}`,{method:"DELETE"});load()}catch(e){alert(e.message)}}
+function renderMedia(items,kind){const target=$(kind==="video"?"videoGrid":"photoGrid");const list=items.filter(x=>x.kind===kind);target.innerHTML=list.length?list.map(x=>`<article class="card">${kind==="video"?`<video class="media" controls preload="metadata" src="${esc(x.url)}"></video>`:`<img class="media" loading="lazy" src="${esc(x.url)}" alt="${esc(x.title)}">`}<div class="cardbody"><strong>${esc(x.title|| (kind==="video"?"Видео":"Фотография"))}</strong><div class="muted">${new Date(x.createdAt).toLocaleDateString("ru-RU")}</div>${removeButton("media",x.id)}</div></article>`).join(""):`<div class="empty">Пока нет публикаций. ${isAdmin?"Нажми «Загрузить медиа», чтобы добавить первую.":""}</div>`}
+function renderPosts(items,type,target){const list=items.filter(x=>x.type===type);$(target).innerHTML=list.length?list.map(x=>`<article class="post"><div class="tag">${type==="plan"?"План":"Новость"} • ${new Date(x.createdAt).toLocaleDateString("ru-RU")}</div><h3>${esc(x.title)}</h3><p>${esc(x.body)}</p>${removeButton("posts",x.id)}</article>`).join(""):`<div class="empty">Пока ничего не опубликовано.</div>`}
+async function load(){try{const d=await api("/api/data");renderMedia(d.media,"video");renderMedia(d.media,"image");renderPosts(d.posts,"plan","planList");renderPosts(d.posts,"news","newsList")}catch(e){console.error(e)}}
+async function session(){try{const s=await api("/api/session");isAdmin=s.isAdmin;$("adminbar").style.display=isAdmin?"flex":"none";$("loginBtn").style.display=isAdmin?"none":"block";load()}catch{}}
+$("loginBtn").onclick=()=>modal("loginModal");$("doLogin").onclick=async()=>{try{await api("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:$("password").value})});modal("loginModal",false);$("password").value="";session()}catch(e){alert(e.message)}};
+$("logoutBtn").onclick=async()=>{await api("/api/logout",{method:"POST"});session()};
+$("addMedia").onclick=()=>modal("mediaModal");$("addPlan").onclick=()=>openPost("plan");$("addNews").onclick=()=>openPost("news");
+function openPost(type){postType=type;$("postHeading").textContent=type==="plan"?"Добавить план":"Добавить новость";$("postTitle").value="";$("postBody").value="";modal("postModal")}
+$("savePost").onclick=async()=>{try{await api("/api/posts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:postType,title:$("postTitle").value,body:$("postBody").value})});modal("postModal",false);load()}catch(e){alert(e.message)}};
+$("uploadMedia").onclick=async()=>{const f=$("mediaFile").files[0];if(!f){alert("Сначала выбери файл");return}const fd=new FormData();fd.append("file",f);fd.append("title",$("mediaTitle").value);$("uploadStatus").textContent="Загрузка...";$("uploadMedia").disabled=true;try{await api("/api/media",{method:"POST",body:fd});modal("mediaModal",false);$("mediaFile").value="";$("mediaTitle").value="";$("uploadStatus").textContent="Файл загружен";load()}catch(e){alert(e.message)}finally{$("uploadMedia").disabled=false}};
+session();
+</script></body></html>
